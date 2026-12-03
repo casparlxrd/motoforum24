@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Profil Użytkownika • MotoForum24.pl [2013]</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js" defer></script>
+    <style>
+        .profile-layout { display: grid; grid-template-columns: 210px 1fr; gap: 0; align-items: stretch; }
+        .profile-sidebar { background: #202020; border-right: 1px solid #333; padding: 12px; text-align: center; }
+        .profile-avatar-box { width: 140px; height: 140px; margin: 10px auto; border: 2px solid #444; background: #141414; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #888; font-size: 11px; }
+        .profile-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-bio { text-align: left; margin-top: 10px; padding-top: 8px; border-top: 1px solid #2d2d2d; font-size: 11px; color: #ccc; line-height: 1.5; }
+        .profile-main { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .wall-entry { background: #181818; border: 1px solid #2e2e2e; border-left: 3px solid #f39c12; padding: 9px 11px; }
+        .wall-entry-head { display: flex; justify-content: space-between; font-size: 11px; color: #999; border-bottom: 1px solid #262626; padding-bottom: 4px; margin-bottom: 6px; }
+        .wall-entry-head b { color: #f39c12; }
+        .wall-form-box { background: #181818; border: 1px solid #333; padding: 12px; margin-top: 6px; }
+        .wall-form-box textarea { width: 100%; box-sizing: border-box; background: #111; border: 1px solid #444; color: #ddd; padding: 8px; font-family: Tahoma, Arial, sans-serif; font-size: 12px; resize: vertical; margin-top: 6px; }
+        .btn-forum { background: #f39c12; color: #000; border: 1px solid #d68910; padding: 6px 14px; font-weight: bold; font-family: Tahoma, Arial, sans-serif; font-size: 11px; cursor: pointer; margin-top: 8px; }
+        .btn-forum:hover { background: #e67e22; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <div>
+            <h1>MOTO<span>FORUM24</span>.PL</h1>
+            <div class="header-sub">Największe niezależne forum motoryzacyjne w Polsce • Est. 2008</div>
+        </div>
+        <div class="user-panel">
+            <div id="header-auth-status">Zalogowany jako: <b>Gość</b> [ <a href="index.html#panel-konta">Zaloguj / Załóż konto</a> ]</div>
+            <span style="color:#aaa;">Teraz online: 142 użytkowników</span>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <a href="index.html">Strona Główna</a>
+        <a href="index.html">Forum</a>
+        <a href="vin.html">Sprawdź VIN</a>
+        <a href="gielda.html">Giełda Części</a>
+        <a href="watek-m4.html">Wątek M4 F82</a>
+        <a href="watek-passat.html">Wątek Passat 1.9 TDI</a>
+        <a href="index.html#panel-konta">Konta / Logowanie</a>
+    </div>
+
+    <div class="breadcrumbs">
+        <a href="index.html">MotoForum24.pl</a> &raquo; Społeczność &raquo; Profil użytkownika &raquo; <b id="crumbNick">Ładowanie...</b>
+    </div>
+
+    <div class="topic-header">
+        <span id="topicTitle">Profil użytkownika</span>
+        <span>Karta członka forum</span>
+    </div>
+
+    <div id="banAlert" class="system-notice ban" style="display:none; margin:0;"></div>
+
+    <div class="post" style="padding:0; display:block;">
+        <div class="profile-layout">
+            <div class="profile-sidebar">
+                <div class="username" id="pUsername" style="font-size:15px; margin-bottom:2px;">Ładowanie...</div>
+                <div class="rank" id="pRank">Użytkownik</div>
+                <div class="profile-avatar-box" id="pAvatar">Brak awatara</div>
+                <div class="user-stats" id="pStats" style="text-align:left; border-top:1px solid #333; padding-top:8px;"></div>
+                <div class="profile-bio" id="pBio"></div>
+            </div>
+
+            <div class="profile-main">
+                <div class="post-meta" style="margin-bottom:4px;">
+                    <span><b>Tablica użytkownika — wpisy na profilu</b></span>
+                    <span id="wallCount">0 wpisów</span>
+                </div>
+
+                <div id="wallComments"></div>
+
+                <div class="wall-form-box">
+                    <div style="font-size:11px; color:#ccc;">
+                        Zostaw wpis na tablicy (piszesz jako: <b id="postingAs" style="color:#f39c12;">Gość</b>):
+                    </div>
+                    <textarea id="commentInput" rows="3" placeholder="Napisz coś na profilu (np. zapytaj o lawetę albo stan dwumasy)..."></textarea>
+                    <div id="wallError" style="color:#e74c3c; font-weight:bold; font-size:11px; margin-top:5px;"></div>
+                    <button class="btn-forum" onclick="dodajKomentarz()">Opublikuj wpis na tablicy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">MotoForum24.pl • Silnik forum retro 2010 • <a href="index.html" style="color:#f39c12; text-decoration:none;">Powrót na stronę główną</a></div>
+</div>
+
+<script>
+    const bazaProfili = {
+        "OlekOstrowski": {
+            rank: "Nowy na forum",
+            avatar: "m4_profilowe.png",
+            joined: "Wczoraj",
+            posts: 4,
+            location: "Działdowo",
+            car: "BMW M4 F82 (USA) – obecnie na lawecie",
+            bio: "Świeżo upieczony posiadacz M4 z USA za 128k. Szukam taniej lawety w okolicach Działdowa.",
+            defaultComments: [
+                { author: "Mirek_Czesci_BMW", date: "Wczoraj, 22:42", text: "Panie Olku, słupek S55 z anglika dalej czeka na placu, rezerwować?" },
+                { author: "Kacperszzz", date: "Dzisiaj, 09:15", text: "Sprawdź sobie VIN w zakładce Sprawdź VIN zanim wpłacisz zadatek za remont silnika xD" }
+            ]
+        },
+        "OlekGadomek": {
+            rank: "Użytkownik",
+            avatar: "b5AVF.jpg",
+            joined: "27.10.2010",
+            posts: 682,
+            location: "Księży Dwór",
+            car: "Passat B5 FL 1.9 TDI AVF (451 tys. km)",
+            bio: "Co to DPF? Jebać posiadaczy E87 116i",
+            defaultComments: [
+                { author: "Sebastian", date: "Dzisiaj, 20:36", text: "I tak cię rucham moim 2.5 TDI V6 tylko odbiorę auto od mechanika" },
+                { author: "Andrzej Ok", date: "Dzisiaj, 20:40", text: "Pozdro Olek, ważne że 4 śladów nie zostawia haha 👋" }
+            ]
+        },
+        "Kacperszzz": {
+            rank: "Ekspert Giełdowy",
+            avatar: "c43.jpg",
+            joined: "12.05.2011",
+            posts: 843,
+            location: "Polska",
+            car: "Mercedes C43",
+            bio: "Pieniądz lubi cisze.. Doradzam w zakupach, żebyście nie kupowali min z krótkim lontem.",
+            defaultComments: [
+                { author: "OlekGadomek", date: "Dzisiaj, 20:35", text: "Dzięki mordo za wsparcie przeciwko temu mitomanowi z Birmingham" }
+            ]
+        },
+        "M518d_King": {
+            rank: "Nowy na forum (Podejrzenie multikonta)",
+            avatar: "m518d.png",
+            joined: "Dzisiaj",
+            posts: 1,
+            location: "Birmingham, UK",
+            car: "BMW F11 ///M518d (190 HP Chip)",
+            bio: "M518d power • Booyah 2k13 Crouzer Mix. Zarabiam w funtach, wy nie macie podjazdu.",
+            defaultComments: [
+                { author: "Kacperszzz", date: "Dzisiaj, 20:25", text: "I jak tam, zbiórka na Siepomaga na laminaty z M5 już założona?" },
+                { author: "Mirek_Czesci_BMW", date: "Dzisiaj, 20:37", text: "Miechy nivo do F11 spakowane, wysyłać do Birmingham?" }
+            ]
+        },
+        "Lysydebil40lat": {
+            rank: "ZBANOWANY",
+            avatar: "m518d.png",
+            joined: "02.02.2010",
+            posts: 1213,
+            location: "Birmingham, UK",
+            car: "BMW F11 M518d",
+            banned: "Zbanowany permanentnie przez Admin_Grupy_Moto. Powód: „Ruchanie matek w wyobraźni, brak oleju w N47 oraz ucieczka z pola bitwy”.",
+            defaultComments: [
+                { author: "Michauu00377", date: "Wczoraj, 22:32", text: "I co teraz frajerze? Wyjaśniony do zera!!" }
+            ]
+        },
+        "Michauu00377": {
+            rank: "ZBANOWANY",
+            avatar: "glc53.png",
+            joined: "04.09.2012",
+            posts: 424,
+            location: "Polska",
+            car: "Mercedes GLC 53 AMG (Leasing)",
+            banned: "Zbanowany permanentnie przez Admin_Grupy_Moto. Powód: „Obraza majestatu administracji oraz przekroczenie dziennej dawki jadu”.",
+            defaultComments: [
+                { author: "Admin_Grupy_Moto", date: "Wczoraj, 22:34", text: "Idź ochłonąć na spacer, bo ci żyłka pęknie." }
+            ]
+        },
+        "Sebastian": {
+            rank: "4ring Gang",
+            avatar: "b6sline.png",
+            joined: "21.08.2010",
+            posts: 743,
+            location: "Mazowieckie",
+            car: "Audi A4 B6 2.5 TDI S-Line",
+            bio: "mam sucho w mordzie od plucia na benzyne",
+            defaultComments: [
+                { author: "Patrykoss222", date: "Wczoraj, 22:06", text: "Jebać cie ciepły zjebie z Audi VTEC > TDI" },
+                { author: "Mirek_Czesci_BMW", date: "Dzisiaj, 20:36", text: "Trzymam te 4 wałki do 2.5 TDI dla Ciebie na placu!" }
+            ]
+        },
+        "Damiano": {
+            rank: "Scudetto Club",
+            avatar: "alfa159.png",
+            joined: "14.07.2011",
+            posts: 313,
+            location: "Polska",
+            car: "Alfa Romeo 159 1.9 JTDm 16V",
+            bio: "Jak dbasz, tak masz. Common Rail wymyślił Fiat.",
+            defaultComments: [
+                { author: "Patrykoss222", date: "Wczoraj, 22:05", text: "Laweta już zamówiona na weekend? VTEC > JTDm!" }
+            ]
+        },
+        "Patrykoss222": {
+            rank: "Do odciny Club",
+            avatar: "civic.png",
+            joined: "09.04.2012",
+            posts: 528,
+            location: "Polska",
+            car: "Honda Civic 1.6 VTEC (8500 RPM)",
+            bio: "VTEC > 2.0TFSI",
+            defaultComments: []
+        },
+        "matix2003": {
+            rank: "Waniliowy Klimat",
+            avatar: "fabia.png",
+            joined: "15.06.2013",
+            posts: 91,
+            location: "Polska",
+            car: "Niebieska Fabia 1.4 LPG",
+            bio: "Sprzedam zapachy do autka Priv. 😘✨",
+            defaultComments: []
+        },
+        "KrzysiekPanewaratata": {
+            rank: "Zaspawany Dyfer",
+            avatar: "e36.jpg",
+            joined: "18.03.2009",
+            posts: 2311,
+            location: "Polska",
+            car: "Gruz '96 zaspawany dyfer",
+            bio: "JBB - Jazda Bardziej Bokiem. Zero kontroli trakcji, czysty klimat.",
+            defaultComments: []
+        },
+        "Mirek_Czesci_BMW": {
+            rank: "Części z Anglika",
+            avatar: "sklep.jpg",
+            joined: "30.05.2011",
+            posts: 1504,
+            location: "Plac Części (okolice Radomia)",
+            car: "BMW E39 530d + Plac części",
+            bio: "Części BMW/Vag — zawsze coś się znajdzie. Rabat na hasło „Kultura Pracy”.",
+            defaultComments: [
+                { author: "Admin_Grupy_Moto", date: "Wczoraj, 23:00", text: "Mirek, zapłać w końcu za baner reklamowy na górze strony." }
+            ]
+        },
+        "Andrzej Ok": {
+            rank: "Użytkownik",
+            avatar: "m4f82.jpg",
+            joined: "19.11.2012",
+            posts: 55,
+            location: "Polska",
+            car: "BMW M4 F82",
+            bio: "Wsiadam, jeżdżę, zmieniam opony haha.",
+            defaultComments: []
+        },
+        "Tomasz_SalonKielce": {
+            rank: "Dział Obsługi Klienta",
+            avatar: "",
+            joined: "03.01.2013",
+            posts: 95,
+            location: "Kielce",
+            car: "Toyota Hybryda (e-CVT)",
+            bio: "W życiu najważniejszy jest spokój.. Spalanie 4.1 l.",
+            defaultComments: []
+        }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const userNick = params.get("user") || "OlekOstrowski";
+    const profil = bazaProfili[userNick] || {
+        rank: "Użytkownik Forum",
+        avatar: "",
+        joined: "10.05.2012",
+        posts: 42,
+        location: "Polska",
+        car: "Nie podano",
+        bio: "Użytkownik MotoForum24.pl",
+        defaultComments: []
+    };
+
+    document.title = `Profil: ${userNick} • MotoForum24.pl [2013]`;
+    document.getElementById("crumbNick").innerText = userNick;
+    document.getElementById("topicTitle").innerText = `Profil użytkownika: ${userNick}`;
+    document.getElementById("pUsername").innerText = userNick;
+    document.getElementById("pRank").innerText = profil.rank;
+
+    if (profil.banned) {
+        const banBox = document.getElementById("banAlert");
+        banBox.style.display = "block";
+        banBox.innerText = "(Ban: " + profil.banned + ")";
+        document.getElementById("pUsername").style.color = "#e74c3c";
+        document.getElementById("pRank").style.color = "#e74c3c";
+    }
+
+    if (profil.avatar) {
+        document.getElementById("pAvatar").innerHTML = `<img src="${profil.avatar}" alt="Awatar ${userNick}">`;
+    }
+
+    document.getElementById("pStats").innerHTML =
+        `Dołączył: ${profil.joined}<br>` +
+        `Posty: ${profil.posts}<br>` +
+        `Skąd: ${profil.location}<br>` +
+        `Auto: ${profil.car}`;
+
+    document.getElementById("pBio").innerHTML = profil.bio
+        ? `<b>Podpis / Bio:</b><br>${profil.bio}`
+        : `<span style="color:#777;">Brak opisu.</span>`;
+
+    function pobierzAktywnegoAutora() {
+        if (typeof getCurrentUser === "function") {
+            const zalogowany = getCurrentUser();
+            if (zalogowany) return zalogowany;
+        }
+        return "Gość";
+    }
+
+    document.getElementById("postingAs").innerText = pobierzAktywnegoAutora();
+
+    function fallbackEscapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    const safeEscape = typeof escapeHtml === "function" ? escapeHtml : fallbackEscapeHtml;
+    const storageKey = "wall_" + userNick;
+
+    function renderujKomentarze() {
+        const zapisane = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        const wszystkie = [...profil.defaultComments, ...zapisane];
+        const box = document.getElementById("wallComments");
+        const countEl = document.getElementById("wallCount");
+
+        countEl.innerText = `${wszystkie.length} ${wszystkie.length === 1 ? "wpis" : "wpisów"}`;
+
+        if (wszystkie.length === 0) {
+            box.innerHTML = '<div style="color:#888; font-style:italic; padding:8px 0;">Ten użytkownik nie ma jeszcze żadnych wpisów na tablicy. Bądź pierwszy!</div>';
+            return;
+        }
+
+        box.innerHTML = wszystkie.map(c => {
+            const safeAuthor = safeEscape(c.author);
+            const profileLink = `<a href="profile.html?user=${encodeURIComponent(c.author)}" style="color:inherit; text-decoration:none;">${safeAuthor}</a>`;
+            return `<div class="wall-entry">` +
+                `<div class="wall-entry-head"><b>${profileLink}</b><span>${safeEscape(c.date)}</span></div>` +
+                `<div style="line-height:1.45;">${safeEscape(c.text)}</div>` +
+            `</div>`;
+        }).join("");
+    }
+
+    function dodajKomentarz() {
+        const input = document.getElementById("commentInput");
+        const errBox = document.getElementById("wallError");
+        const tekst = input.value.trim();
+        errBox.innerText = "";
+        if (!tekst) return;
+
+        const autor = pobierzAktywnegoAutora();
+
+        if (typeof loadAccounts === "function") {
+            const konta = loadAccounts();
+            if (konta[autor] && konta[autor].banned) {
+                errBox.innerText = "Twoje konto (" + autor + ") ma BANA! Nie możesz dodawać wpisów na tablicy.";
+                return;
+            }
+        }
+
+        const teraz = new Date();
+        const godzina = String(teraz.getHours()).padStart(2, "0") + ":" + String(teraz.getMinutes()).padStart(2, "0");
+
+        const zapisane = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        zapisane.push({
+            author: autor,
+            date: "Dzisiaj, " + godzina,
+            text: tekst
+        });
+
+        localStorage.setItem(storageKey, JSON.stringify(zapisane));
+        input.value = "";
+        renderujKomentarze();
+    }
+
+    renderujKomentarze();
+</script>
+</body>
+</html>

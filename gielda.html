@@ -79,6 +79,12 @@
 
     <div class="footer">MotoForum24.pl • Giełda Części • <a href="index.html" style="color:#f39c12; text-decoration:none;">Powrót na stronę główną</a></div>
 </div>
+<script>
+    document.querySelectorAll('.username').forEach(el => {
+        const nick = el.innerText.trim();
+        el.innerHTML = '<a href="profile.html?user=' + encodeURIComponent(nick) + '" style="color:inherit; text-decoration:none;">' + nick + '</a>';
+    });
+</script>
 
 </body>
 </html>
