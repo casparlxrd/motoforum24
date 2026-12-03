@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Sprawdź VIN za darmo - MotoForum24.pl</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .vin-box { background: #1a1f26; border: 1px solid #343d46; padding: 20px; margin: 15px; border-radius: 4px; color: #e2e8f0; }
+        .vin-input-group { display: flex; gap: 10px; margin: 15px 0; }
+        .vin-input { flex-grow: 1; padding: 10px; font-size: 15px; font-family: monospace; text-transform: uppercase; background: #0f1318; border: 2px solid #e67e22; color: #f39c12; letter-spacing: 2px; }
+        .btn-vin { background: #e67e22; color: #000; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; font-size: 13px; text-transform: uppercase; }
+        .btn-vin:hover { background: #f39c12; }
+        .btn-random { background: #2c3e50; color: #fff; border: 1px solid #4a5568; padding: 10px 14px; cursor: pointer; font-size: 11px; }
+        .report-card { display: none; margin-top: 20px; border: 2px solid #c0392b; background: #14181f; padding: 15px; }
+        .report-alert { background: #c0392b; color: #fff; padding: 10px; font-weight: bold; font-size: 14px; text-align: center; margin-bottom: 15px; letter-spacing: 1px; }
+        .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .report-item { background: #1e242d; padding: 10px; border-left: 3px solid #e67e22; font-size: 11px; }
+        .report-item b { color: #f39c12; display: block; margin-bottom: 3px; }
+        .timeline-list { list-style: none; padding: 0; margin: 0; border-top: 1px dashed #343d46; }
+        .timeline-list li { padding: 8px 0; border-bottom: 1px dashed #343d46; font-size: 11px; }
+        .tag-danger { background: #c0392b; color: #fff; padding: 2px 5px; font-size: 9px; font-weight: bold; margin-right: 6px; }
+        .tag-warn { background: #d35400; color: #fff; padding: 2px 5px; font-size: 9px; font-weight: bold; margin-right: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <div>
+            <h1>MOTO<span>FORUM24</span>.PL</h1>
+            <div class="header-sub">Największe niezależne forum motoryzacyjne w Polsce • Est. 2008</div>
+        </div>
+        <div style="text-align: right; font-size: 11px;">
+            <div id="userStatusBox"></div>
+            <span style="color:#aaa;">Teraz online: 142 użytkowników</span>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <a href="index.html">Strona Główna</a>
+        <a href="index.html">Forum</a>
+        <a href="gielda.html">Giełda Części</a>
+        <a href="watek-m4.html">Wątek M4 F82</a>
+        <a href="watek-passat.html">Wątek Passat 1.9 TDI</a>
+        <a href="vin.html" style="color:#f39c12;">Sprawdź VIN</a>
+    </div>
+
+    <div class="breadcrumbs">
+        <a href="index.html">MotoForum24.pl</a> &raquo; <b>Prawdziwy Dekoder VIN &amp; Rejestr Szkód Całkowitych</b>
+    </div>
+
+    <div class="topic-header">
+        <span>Darmowy Dekoder VIN - Rozpoznaje markę, rocznik i ukryte szkody!</span>
+        <span>Baza: Copart / IAAI / UFG / CarDNA</span>
+    </div>
+
+    <div class="vin-box">
+        <p style="margin-top:0;">Wklej prawdziwy 17-znakowy numer VIN z twojego dowodu rejestracyjnego (lub rozjebanej ćwiartki) - system rozpozna producenta oraz rocznik produkcji i przeszuka archiwum szkód:</p>
+        
+        <div class="vin-input-group">
+            <input type="text" id="vinInput" class="vin-input" maxlength="17" placeholder="WKLEJ 17 ZNAKÓW VIN...">
+            <button class="btn-random" onclick="losujVin()">Losuj przykładowy VIN</button>
+            <button class="btn-vin" onclick="generujRaport()">Dekoduj VIN</button>
+        </div>
+        <div id="vinError" style="color:#e74c3c; font-weight:bold; font-size:11px;"></div>
+
+        <div id="vinReport" class="report-card">
+            <div class="report-alert" id="reportBanner"></div>
+            <div class="report-grid" id="reportSummary"></div>
+            <h4 style="color:#f39c12; margin: 10px 0 8px 0;">Chronologia zdarzeń z bazy ubezpieczalni:</h4>
+            <ul class="timeline-list" id="reportTimeline"></ul>
+            <div style="margin-top:15px; padding:10px; font-size:11px;" id="reportVerdict"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        MotoForum24.pl • Baza danych aktualizowana przez szwagier-lakiernik.pl
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+    const producenciWMI = {
+        "WVW": "Volkswagen (Niemcy)", "WV1": "Volkswagen Użytkowe (Niemcy)", "WV2": "Volkswagen Bus/Van (Niemcy)", "1VW": "Volkswagen (USA)",
+        "WBA": "BMW (Niemcy)", "WBS": "BMW M GmbH (Niemcy)", "WBX": "BMW X-Series (Niemcy)", "5UX": "BMW (USA)",
+        "WAU": "Audi (Niemcy)", "WUA": "Audi Sport / Quattro GmbH (Niemcy)", "TRU": "Audi (Węgry)",
+        "WDD": "Mercedes-Benz (Niemcy)", "WDB": "Mercedes-Benz (Niemcy)", "WDC": "Mercedes-Benz SUV (Niemcy)", "W1K": "Mercedes-Benz (Niemcy)",
+        "TMB": "Škoda Auto (Czechy)",
+        "VSS": "SEAT / Cupra (Hiszpania)",
+        "W0L": "Opel / Vauxhall (Niemcy)", "W0V": "Opel (Niemcy)",
+        "WF0": "Ford Europe (Niemcy)", "1FA": "Ford Motor Co. (USA)", "1FT": "Ford Truck (USA)",
+        "ZAR": "Alfa Romeo (Włochy)", "ZFA": "Fiat (Włochy)", "ZAM": "Maserati (Włochy)",
+        "VF1": "Renault (Francja)", "VF3": "Peugeot (Francja)", "VF7": "Citroën (Francja)", "VR3": "Peugeot (Francja)",
+        "SB1": "Toyota Europe (UK)", "JTD": "Toyota (Japonia)", "NMT": "Toyota (Turcja)",
+        "JHM": "Honda (Japonia)", "SHH": "Honda (UK)",
+        "JMZ": "Mazda (Japonia)",
+        "SJN": "Nissan (UK)", "JN1": "Nissan (Japonia)",
+        "YV1": "Volvo Cars (Szwecja)", "YV4": "Volvo SUV (Szwecja)",
+        "U5Y": "Kia (Słowacja)", "KNA": "Kia (Korea Płd.)",
+        "TMA": "Hyundai (Czechy)", "KMH": "Hyundai (Korea Płd.)",
+        "WP0": "Porsche (Niemcy)", "WP1": "Porsche SUV (Niemcy)",
+        "5YJ": "Tesla (USA)", "LRW": "Tesla (Chiny)"
+    };
+
+    const rocznikiVIN = {
+        "Y": 2000, "1": 2001, "2": 2002, "3": 2003, "4": 2004, "5": 2005, "6": 2006, "7": 2007, "8": 2008, "9": 2009,
+        "A": 2010, "B": 2011, "C": 2012, "D": 2013, "E": 2014, "F": 2015, "G": 2016, "H": 2017, "J": 2018, "K": 2019,
+        "L": 2020, "M": 2021, "N": 2022, "P": 2023, "R": 2024, "S": 2025, "T": 2026
+    };
+
+    const scenariuszeIgla = [
+        {
+            szkodaKwota: "3 850 PLN (Szkoda parkingowa)",
+            miejsce: "Warszawa, Polska (ASO)",
+            opis: "Zarysowanie tylnego zderzaka oraz błotnika na parkingu podziemnym. Naprawa bezgotówkowa z OC sprawcy w autoryzowanym serwisie.",
+            werdykt: "Egzemplarz z udokumentowaną, krajową historią serwisową. Niewielka szkoda parkingowa w przeszłości nie naruszyła elementów konstrukcyjnych. Odczyty przebiegu w CEPiK w pełni spójne."
+        },
+        {
+            szkodaKwota: "0 PLN (Brak szkód)",
+            miejsce: "Monachium, Niemcy (Serwis ASO)",
+            opis: "Regularne przeglądy okresowe co 15 000 km. Wymiana przedniej szyby po uderzeniu kamienia na autostradzie.",
+            werdykt: "Pojazd bezwypadkowy z kompletną historią przeglądów. Zalecany standardowy przegląd przedzakupowy pod kątem elementów eksploatacyjnych (hamulce, zawieszenie)."
+        }
+    ];
+
+    const scenariuszeSrednie = [
+        {
+            szkodaKwota: "6 400 EUR (Szkoda ekonomiczna)",
+            miejsce: "Antwerpia, Belgia",
+            opis: "Kolizja w ruchu miejskim – uszkodzony prawy bok (drzwi przednie, tylne oraz próg). Pojazd sprzedany jako uszkodzony na eksport do Polski.",
+            werdykt: "Widoczna rozbieżność stanu drogomierza po sprowadzeniu pojazdu do kraju. Zalecany pomiar grubości powłoki lakierniczej prawej strony oraz diagnostyka komputerowa sterowników."
+        },
+        {
+            szkodaKwota: "28 900 PLN (Szkoda z AC)",
+            miejsce: "Poznań, Polska",
+            opis: "Najechanie na tył innego pojazdu przy niskiej prędkości. Wymiana pasa przedniego, chłodnic, reflektorów LED oraz lakierowanie maski.",
+            werdykt: "Naprawa wykonana poza siecią ASO na zamiennikach. Przed zakupem należy zweryfikować poprawność ustawienia radarów tempomatu aktywnego (ACC) oraz szczelność układu chłodzenia."
+        },
+        {
+            szkodaKwota: "4 900 EUR (Kradzież / Włamanie)",
+            miejsce: "Berlin, Niemcy",
+            opis: "Zgłoszenie szkody kradzieżowej – wybicie szyby bocznej, demontaż nawigacji fabrycznej, kierownicy M-Pakiet oraz wkładów lusterek.",
+            werdykt: "Pojazd bez uszkodzeń blacharskich, jednak po incydencie wnętrze było kompletowane z części używanych. Warto sprawdzić zgodność numerów seryjnych multimediów z numerem VIN."
+        }
+    ];
+
+    const scenariuszeMina = [
+        {
+            szkodaKwota: "24 600 USD (SALVAGE TITLE)",
+            miejsce: "New Jersey, USA – aukcja IAAI",
+            opis: "Szkoda całkowita – uderzenie w przód oraz podwozie (Front End / Undercarriage). Wystrzelone poduszki powietrzne kierowcy, pasażera oraz kurtyny.",
+            werdykt: "Pojazd zakwalifikowany jako szkoda całkowita na rynku amerykańskim. Konieczna weryfikacja obecności poduszek powietrznych (ryzyko zastosowania oporników) oraz geometrii podłużnic."
+        },
+        {
+            szkodaKwota: "18 200 EUR (Totalschaden)",
+            miejsce: "Nadrenia, Niemcy",
+            opis: "Zalanie wnętrza powyżej linii progów podczas powodzi błyskawicznej. Szkoda całkowita z tytułu uszkodzenia wiązek elektrycznych i modułów komfortu.",
+            werdykt: "Wysokie ryzyko postępującej korozji instalacji elektrycznej oraz usterek elektroniki. Zalecana szczegółowa kontrola złączy pod wykładziną oraz w bagażniku."
+        },
+        {
+            szkodaKwota: "14 500 GBP (Category S)",
+            miejsce: "Birmingham, Wielka Brytania – aukcja Copart",
+            opis: "Uszkodzenie strukturalne tylnej części nadwozia po uderzeniu bocznym. Pojazd po przełożeniu układu kierowniczego (wersja RHD -> LHD).",
+            werdykt: "Egzemplarz po ingerencji w konstrukcję nośną oraz konwersji z wersji angielskiej. Wymaga bardzo dokładnej kontroli jakości wykonania przekładki oraz szczelności ściany grodziowej."
+        }
+    ];
+
+    const przykladoweViny = [
+        "WBS3R9C53FK330462", // M4 F82 Olka z Działdowa
+        "WVWZZZ3BZ1E248910",
+        "WAUZZZ8E54A119204",
+        "WDD2050641G492011",
+        "TMBJJ7NE9J0128441",
+        "SB1K93BE80E114820",
+        "YV1BZ8256D1159022"
+    ];
+
+    function losujVin() {
+        const losowy = przykladoweViny[Math.floor(Math.random() * przykladoweViny.length)];
+        document.getElementById("vinInput").value = losowy;
+        document.getElementById("vinError").innerText = "";
+    }
+
+    function hashVin(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+            hash = (hash * 31 + str.charCodeAt(i)) % 100000;
+        }
+        return hash;
+    }
+
+    function generujRaport() {
+        const vin = document.getElementById("vinInput").value.trim().toUpperCase();
+        const err = document.getElementById("vinError");
+        const reportBox = document.getElementById("vinReport");
+        const banner = document.getElementById("reportBanner");
+        const verdictBox = document.getElementById("reportVerdict");
+        const summaryBox = document.getElementById("reportSummary");
+        const timelineEl = document.getElementById("reportTimeline");
+
+        if (vin.length !== 17) {
+            err.innerText = "Wpisany VIN ma " + vin.length + " znaków, a musi mieć dokładnie 17!";
+            reportBox.style.display = "none";
+            return;
+        }
+
+        err.innerText = "";
+        reportBox.style.display = "block";
+
+        summaryBox.style.display = "grid";
+        summaryBox.style.gridTemplateColumns = "1fr 1fr";
+        summaryBox.style.gap = "10px";
+        summaryBox.style.margin = "12px 0";
+
+        timelineEl.style.paddingLeft = "0";
+        timelineEl.style.margin = "8px 0";
+
+        const itemStyle = 'style="background:#1c1c1c; border:1px solid #333; padding:8px 10px; border-left:3px solid #f39c12; font-size:12px; line-height:1.5;"';
+        const liStyle = 'style="margin-bottom:8px; list-style:none; line-height:1.5;"';
+        const prodBadge = '<span style="background:#e67e22; color:#fff; padding:2px 5px; font-weight:bold; font-size:10px;">PRODUKCJA</span>';
+        const skpBadge = '<span style="background:#e67e22; color:#fff; padding:2px 5px; font-weight:bold; font-size:10px;">ODCZYT SKP</span>';
+
+        // SPECJALNY EASTER EGG: M4 F82 OLKA Z DZIAŁDOWA
+        if (vin === "WBS3R9C53FK330462") {
+            banner.innerText = "🚨 ALARM! KRADZIONY / FLOOD TITLE / SALVAGE (WĄTEK #1) 🚨";
+            banner.style.background = "#4a1616";
+            banner.style.borderColor = "#e74c3c";
+            banner.style.color = "#fadbd8";
+
+            verdictBox.style.background = "#251616";
+            verdictBox.style.borderColor = "#c0392b";
+            verdictBox.style.color = "#f5b7b1";
+
+            summaryBox.innerHTML =
+                '<div ' + itemStyle + '><b>Rozkodowany pojazd:</b><br>BMW M4 Coupe F82 (S55) • Rocznik: <b>2015</b></div>' +
+                '<div ' + itemStyle + '><b>Status prawny i szkody:</b><br><span style="color:#e74c3c; font-weight:bold;">SALVAGE + FLOOD TITLE + KRADZIEŻ</span></div>' +
+                '<div ' + itemStyle + '><b>Ostatni odczyt w USA (Copart):</b><br>289 400 km (179 824 mil)</div>' +
+                '<div ' + itemStyle + '><b>Aktualny stan na liczniku w PL:</b><br>210 000 km <span style="color:#e74c3c;">(„Igła od 3. właściciela”)</span></div>';
+
+            const redBadge = '<span style="background:#c0392b; color:#fff; padding:2px 5px; font-weight:bold; font-size:10px;">SZKODA CAŁKOWITA</span>';
+            const theftBadge = '<span style="background:#8e44ad; color:#fff; padding:2px 5px; font-weight:bold; font-size:10px;">KRADZIEŻ / NICB</span>';
+
+            timelineEl.innerHTML =
+                '<li ' + liStyle + '>' + prodBadge + ' <b>2015 r.</b> – Opuszczenie fabryki BMW M GmbH (Monachium, Niemcy). Specyfikacja na rynek USA.</li>' +
+                '<li ' + liStyle + '>' + theftBadge + ' <b>14.08.2019</b> – Zgłoszenie kradzieży w Miami, Floryda (USA). Pojazd odnaleziony po 3 tygodniach bez katalizatorów, z rozebranym wnętrzem i zatartymi panewkami.</li>' +
+                '<li ' + liStyle + '>' + redBadge + ' <b>02.11.2021</b> – Huragan na Florydzie. Pojazd zalany słoną wodą po deskę rozdzielczą (FLOOD TITLE), a następnie uderzony w słup podczas ucieczki (SALVAGE TITLE).</li>' +
+                '<li ' + liStyle + '>' + skpBadge + ' <b>19.04.2023</b> – Import do Polski jako mienie uszkodzone. Korekta drogomierza na 210 000 km. Ostatnia lokalizacja GPS: myjnia bezdotykowa w okolicach Działdowa (aktywny tryb awaryjny).</li>';
+
+            verdictBox.innerHTML = 'Werdykt Bazy MotoForum24.pl dla VIN ' + vin + ': Gratulujemy zakupu za 128 000 PLN! Egzemplarz łączy w sobie wszystkie najlepsze cechy importu z USA: powódź, kradzież, szkodę całkowitą oraz obrócone panewki w S55. Zalecany natychmiastowy kontakt z użytkownikiem Mirek_Czesci_BMW w celu zakupu drugiego słupka z anglika.';
+            return;
+        }
+
+        // STANDARDOWE DEKODOWANIE DLA RESZTY VIN-ÓW
+        const h = hashVin(vin);
+        const wmi3 = vin.substring(0, 3);
+        const wmi2 = vin.substring(0, 2);
+        let marka = producenciWMI[wmi3];
+
+        if (!marka) {
+            if (wmi2 === "WV") marka = "Volkswagen (Grupa VAG)";
+            else if (wmi2 === "WB") marka = "BMW AG (Niemcy)";
+            else if (wmi2 === "WA") marka = "Audi AG (Niemcy)";
+            else if (wmi2 === "WD" || wmi2 === "W1") marka = "Mercedes-Benz (Niemcy)";
+            else if (wmi2 === "TM") marka = "Škoda Auto (Czechy)";
+            else if (wmi2 === "VF") marka = "Producent Francuski (PSA/Renault)";
+            else if (wmi2 === "JT") marka = "Toyota Motor Corp. (Japonia)";
+            else marka = "Nieznana manufaktura (Kod WMI: " + wmi3 + ")";
+        }
+
+        const znakRoku = vin[9];
+        const rocznik = rocznikiVIN[znakRoku] || (2005 + (h % 15));
+        const wiekAuta = Math.max(1, 2026 - rocznik);
+        const losKategorii = h % 100;
+
+        let typ, scenariusz, kolorKwoty, prawdziwyPrzebieg, przebiegLicznik, badgeText, badgeColor;
+        const rokSzkody = Math.min(2025, rocznik + 1 + (h % Math.min(6, wiekAuta)));
+        const miesiacSzkody = String((h % 12) + 1).padStart(2, '0');
+        const dzienSzkody = String((h % 27) + 1).padStart(2, '0');
+        const dataSzkody = dzienSzkody + "." + miesiacSzkody + "." + rokSzkody;
+
+        if (losKategorii < 25) {
+            typ = "IGLA";
+            scenariusz = scenariuszeIgla[h % scenariuszeIgla.length];
+            kolorKwoty = "#2ecc71";
+            badgeColor = "#27ae60";
+            badgeText = "HISTORIA ASO";
+            prawdziwyPrzebieg = Math.min(240000, wiekAuta * 14500 + (h % 18000));
+            przebiegLicznik = prawdziwyPrzebieg;
+
+            banner.innerText = "✓ POJAZD ZWERYFIKOWANY – BRAK ISTOTNYCH SZKÓD";
+            banner.style.background = "#1e4620";
+            banner.style.borderColor = "#2ecc71";
+            banner.style.color = "#a3e4d7";
+
+            verdictBox.style.background = "#162618";
+            verdictBox.style.borderColor = "#27ae60";
+            verdictBox.style.color = "#a9dfbf";
+        } else if (losKategorii < 70) {
+            typ = "SREDNI";
+            scenariusz = scenariuszeSrednie[h % scenariuszeSrednie.length];
+            kolorKwoty = "#f39c12";
+            badgeColor = "#e67e22";
+            badgeText = "SZKODA / IMPORT";
+            prawdziwyPrzebieg = Math.max(195000, wiekAuta * 24000 + (h % 65000));
+            const cofniete = 55000 + (h % 45000);
+            przebiegLicznik = Math.max(142000, prawdziwyPrzebieg - cofniete);
+
+            banner.innerText = "⚠️ UWAGA: WYKRYTO ROZBIEŻNOŚCI W HISTORII POJAZDU ⚠️";
+            banner.style.background = "#4a3511";
+            banner.style.borderColor = "#f39c12";
+            banner.style.color = "#fdebd0";
+
+            verdictBox.style.background = "#292114";
+            verdictBox.style.borderColor = "#d68910";
+            verdictBox.style.color = "#fad7a0";
+        } else {
+            typ = "MINA";
+            scenariusz = scenariuszeMina[h % scenariuszeMina.length];
+            kolorKwoty = "#e74c3c";
+            badgeColor = "#c0392b";
+            badgeText = "SZKODA CAŁKOWITA";
+            prawdziwyPrzebieg = Math.max(210000, wiekAuta * 26000 + (h % 90000));
+            przebiegLicznik = 168000 + (h % 49000);
+
+            banner.innerText = "🚨 ALARM! WYKRYTO POWAŻNĄ PRZESZŁOŚĆ POWYPADKOWĄ 🚨";
+            banner.style.background = "#4a1616";
+            banner.style.borderColor = "#e74c3c";
+            banner.style.color = "#fadbd8";
+
+            verdictBox.style.background = "#251616";
+            verdictBox.style.borderColor = "#c0392b";
+            verdictBox.style.color = "#f5b7b1";
+        }
+
+        const badgeHtml = '<span style="background:' + badgeColor + '; color:#fff; padding:2px 5px; font-weight:bold; font-size:10px;">' + badgeText + '</span>';
+        const dopisekLicznik = (typ === "IGLA")
+            ? '<span style="color:#2ecc71;">(Zgodny z CEPiK)</span>'
+            : '<span style="color:#e74c3c;">(Rozbieżność odczytów)</span>';
+
+        summaryBox.innerHTML =
+            '<div ' + itemStyle + '><b>Rozkodowany pojazd:</b><br>' + marka + ' • Rocznik: <b>' + rocznik + '</b></div>' +
+            '<div ' + itemStyle + '><b>Odnotowana szkoda:</b><br><span style="color:' + kolorKwoty + '; font-weight:bold;">' + scenariusz.szkodaKwota + '</span></div>' +
+            '<div ' + itemStyle + '><b>Ostatni odczyt z bazy (UFG/ASO):</b><br>' + prawdziwyPrzebieg.toLocaleString('pl-PL') + ' km</div>' +
+            '<div ' + itemStyle + '><b>Aktualny stan na liczniku w PL:</b><br>' + przebiegLicznik.toLocaleString('pl-PL') + ' km ' + dopisekLicznik + '</div>';
+
+        let timelineHtml = '<li ' + liStyle + '>' + prodBadge + ' <b>' + rocznik + ' r.</b> – Opuszczenie fabryki (' + marka + ').</li>';
+        timelineHtml += '<li ' + liStyle + '>' + badgeHtml + ' <b>' + dataSzkody + '</b> – Lokalizacja: ' + scenariusz.miejsce + '. ' + scenariusz.opis + '</li>';
+
+        if (typ !== "IGLA") {
+            const rokRejestracji = Math.min(2026, rokSzkody + 1);
+            timelineHtml += '<li ' + liStyle + '>' + skpBadge + ' <b>14.05.' + rokRejestracji + '</b> – Pierwsze badanie techniczne w kraju. Odnotowany przebieg: ' + przebiegLicznik.toLocaleString('pl-PL') + ' km.</li>';
+        } else {
+            timelineHtml += '<li ' + liStyle + '>' + skpBadge + ' <b>12.09.2025</b> – Okresowe badanie techniczne. Wynik pozytywny, brak uwag.</li>';
+        }
+
+        timelineEl.innerHTML = timelineHtml;
+        verdictBox.innerHTML = '<b>Werdykt Bazy MotoForum24.pl dla VIN ' + vin + ':</b> ' + scenariusz.werdykt;
+    }
+</script>

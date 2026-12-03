@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>MotoForum24.pl - Strona Główna [2010–2013]</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js" defer></script>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <div>
+            <h1>MOTO<span>FORUM24</span>.PL</h1>
+            <div class="header-sub">Największe niezależne forum motoryzacyjne w Polsce • Est. 2008</div>
+        </div>
+        <div class="user-panel">
+            <div id="header-auth-status">Zalogowany jako: <b>Gość</b> [ <a href="#panel-konta">Zaloguj / Załóż konto</a> ]</div>
+            <span style="color:#aaa;">Teraz online: 142 użytkowników (w tym 3 z Radomia)</span>
+        </div>
+    </div>
+
+    <div class="navbar">
+        <a href="index.html" class="active-nav">Strona Główna</a>
+        <a href="index.html#dzialy">Forum</a>
+        <a href="vin.html">Sprawdź VIN</a>
+        <a href="gielda.html">Giełda Części</a>
+        <a href="watek-m4.html">Wątek M4 F82</a>
+        <a href="watek-passat.html">Wątek Passat 1.9 TDI</a>
+        <a href="#panel-konta">Konta / Logowanie</a>
+    </div>
+
+    <div class="breadcrumbs">
+        <b>MotoForum24.pl</b> &raquo; Strona Główna
+    </div>
+
+    <!-- Panel konta / logowania -->
+    <div class="auth-box" id="panel-konta">
+        <h3>Panel konta — rejestracja bez potwierdzenia / logowanie</h3>
+        <div id="active-session-box" style="margin-bottom:10px; font-size:12px; color:#c8d0dc;"></div>
+        <form class="form-row" onsubmit="handleAuthSubmit(event)">
+            <input type="text" id="auth-username" placeholder="Nazwa użytkownika (np. Janek99)" autocomplete="username">
+            <input type="password" id="auth-password" placeholder="Hasło" autocomplete="current-password">
+            <button type="submit" class="btn">Załóż konto / Zaloguj</button>
+            <button type="button" class="btn danger" onclick="resetAccountBan()">Resetuj konto / ban</button>
+        </form>
+        <div style="font-size:11px; color:#9aa3b2;">
+            Wpisz dowolny login i hasło: nowe konto tworzy się od razu bez potwierdzenia, a istniejące sprawdza hasło. Po <b>2 błędnych hasłach</b> konto dostaje <b>BANA</b> i wymaga resetu.
+        </div>
+        <div id="auth-message" class="auth-msg" style="display:none;"></div>
+    </div>
+
+    <!-- Działy i tematy -->
+    <div id="dzialy" class="category-block">
+        <div class="category-title">Dział 1: Zakup Kontrolowany i Dyskusje Ogólne</div>
+        <table class="forum-table">
+            <thead>
+                <tr>
+                    <th style="width:55%;">Temat / Wątek</th>
+                    <th style="width:15%; text-align:center;">Odpowiedzi</th>
+                    <th style="width:30%;">Ostatni post</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <a href="watek-m4.html" class="topic-link">m4 f82 210kkm moj nowy woz kupilem 2 dni temu za 128k co myslicie</a>
+                        <div class="topic-desc">3 właściciel z USA, tryb awaryjny po myjni, kłótnie o AMG, F10 518d, VR6 i zaspawany dyfer.</div>
+                    </td>
+                    <td class="stat-cell">28</td>
+                    <td class="lastpost-cell">
+                        Wczoraj, 22:45<br>
+                        przez <a href="watek-m4.html">Admin_Grupy_Moto</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="category-block">
+        <div class="category-title">Dział 2: Silniki, Eksploatacja i Klub TDI</div>
+        <table class="forum-table">
+            <thead>
+                <tr>
+                    <th style="width:55%;">Temat / Wątek</th>
+                    <th style="width:15%; text-align:center;">Odpowiedzi</th>
+                    <th style="width:30%;">Ostatni post</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <a href="watek-passat.html" class="topic-link">Passat B5 FL 1.9 TDI AWX — 480 tys. km na fabrycznej dwumasie?</a>
+                        <div class="topic-desc">Wątek z gotowymi okienkami użytkowników i miejscami na zdjęcia do samodzielnego wklejenia.</div>
+                    </td>
+                    <td class="stat-cell">4</td>
+                    <td class="lastpost-cell">
+                        Dzisiaj, 18:29<br>
+                        przez <a href="watek-passat.html">Mirek_Czesci_BMW</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="category-block">
+        <div class="category-title">Dział 3: Giełda Części i Ogłoszenia</div>
+        <table class="forum-table">
+            <thead>
+                <tr>
+                    <th style="width:55%;">Podstrona</th>
+                    <th style="width:15%; text-align:center;">Oferty</th>
+                    <th style="width:30%;">Przejście</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <a href="gielda.html" class="topic-link">Giełda Części — silniki, katalizatory, graty i akcesoria</a>
+                        <div class="topic-desc">Przegląd aktualnych ogłoszeń z forum (słupek S55, skup katalizatorów, wanilia do LPG).</div>
+                    </td>
+                    <td class="stat-cell">4</td>
+                    <td class="lastpost-cell">
+                        <a href="gielda.html">Otwórz giełdę &raquo;</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">MotoForum24.pl • Silnik forum retro 2010 • Wszystkie pliki w jednym zestawie</div>
+</div>
+
+</body>
+</html>

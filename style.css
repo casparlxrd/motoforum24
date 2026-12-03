@@ -1,0 +1,494 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 20px 10px;
+    background-color: #1a1c20;
+    color: #dcdcdc;
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.wrapper {
+    max-width: 1080px;
+    margin: 0 auto;
+    background-color: #23262b;
+    border: 1px solid #3a3f47;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, #2d323b 0%, #1d2024 100%);
+    border-bottom: 3px solid #f39c12;
+}
+.header h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+.header h1 span {
+    color: #f39c12;
+}
+.header-sub {
+    font-size: 11px;
+    color: #a8b0bc;
+    margin-top: 3px;
+}
+.user-panel {
+    text-align: right;
+    font-size: 11px;
+}
+.user-panel a {
+    color: #f39c12;
+    text-decoration: none;
+    font-weight: bold;
+}
+.user-panel a:hover {
+    text-decoration: underline;
+}
+.auth-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    margin-left: 4px;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+.auth-badge.active {
+    background-color: #1e4620;
+    color: #81c784;
+    border: 1px solid #2e7d32;
+}
+.auth-badge.banned {
+    background-color: #4a171b;
+    color: #ff8a80;
+    border: 1px solid #c62828;
+}
+.navbar {
+    display: flex;
+    flex-wrap: wrap;
+    background-color: #2b3038;
+    border-bottom: 1px solid #3c424b;
+}
+.navbar a {
+    color: #e2e6ec;
+    text-decoration: none;
+    padding: 9px 15px;
+    font-size: 12px;
+    font-weight: bold;
+    border-right: 1px solid #3c424b;
+}
+.navbar a:hover, .navbar a.active-nav {
+    background-color: #f39c12;
+    color: #181a1e;
+}
+.breadcrumbs {
+    padding: 8px 16px;
+    background-color: #1e2126;
+    border-bottom: 1px solid #343941;
+    font-size: 11px;
+    color: #b0b7c3;
+}
+.breadcrumbs a {
+    color: #f5b041;
+    text-decoration: none;
+}
+.breadcrumbs a:hover {
+    text-decoration: underline;
+}
+.topic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background-color: #2f353e;
+    border-bottom: 1px solid #444b56;
+    font-weight: bold;
+    color: #f5b041;
+    font-size: 13px;
+}
+.post {
+    display: flex;
+    border-bottom: 2px solid #181a1e;
+}
+.post:nth-child(even) {
+    background-color: #25282e;
+}
+.post:nth-child(odd) {
+    background-color: #212429;
+}
+.user-info {
+    width: 210px;
+    min-width: 210px;
+    padding: 14px;
+    background-color: #1c1f24;
+    border-right: 1px solid #333841;
+    text-align: center;
+}
+.username {
+    font-weight: bold;
+    font-size: 14px;
+    color: #6ab0ff;
+    margin-bottom: 3px;
+    word-break: break-word;
+}
+.rank {
+    font-size: 11px;
+    color: #f39c12;
+    margin-bottom: 10px;
+}
+.avatar {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 10px;
+    background-color: #2b3038;
+    border: 1px solid #464d59;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #9aa2b0;
+    overflow: hidden;
+}
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.user-stats {
+    font-size: 11px;
+    color: #9da5b2;
+    text-align: left;
+    line-height: 1.5;
+    border-top: 1px solid #2e333c;
+    padding-top: 8px;
+}
+.post-body {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+.post-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #8f97a5;
+    border-bottom: 1px solid #323740;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+}
+.post-content {
+    white-space: pre-line;
+    color: #e4e7ec;
+    font-size: 13px;
+}
+.quote {
+    background-color: #191c20;
+    border-left: 3px solid #f39c12;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #c2c8d2;
+    white-space: normal;
+}
+.car-photo {
+    margin-top: 12px;
+    padding: 8px;
+    background-color: #181a1e;
+    border: 1px solid #393f49;
+    display: inline-block;
+    max-width: 480px;
+}
+.car-photo img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+.car-photo-caption {
+    font-size: 11px;
+    color: #a3abb8;
+    margin-top: 6px;
+    white-space: normal;
+}
+.photo-slot {
+    margin-top: 12px;
+    padding: 12px;
+    background-color: #181a1e;
+    border: 1px dashed #555f70;
+    max-width: 480px;
+    text-align: center;
+}
+.photo-slot-placeholder {
+    padding: 18px 12px;
+    background-color: #20242b;
+    color: #9aa3b2;
+    font-size: 12px;
+    border: 1px solid #343a45;
+}
+.attachment-box {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background-color: #191c20;
+    border: 1px dashed #4a5260;
+    font-size: 12px;
+    color: #cfd5df;
+    white-space: normal;
+}
+.ad-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background-color: #2e2618;
+    border: 1px solid #d48806;
+    border-left: 5px solid #f39c12;
+    color: #ffe8b3;
+    font-size: 12px;
+    white-space: pre-line;
+}
+.ad-label {
+    font-weight: bold;
+    color: #f39c12;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-size: 11px;
+}
+.system-notice {
+    padding: 10px 16px;
+    background-color: #262930;
+    border-bottom: 1px solid #353a43;
+    font-size: 12px;
+    color: #b7c0ce;
+    font-style: italic;
+}
+.system-notice.ban {
+    background-color: #361c1e;
+    border-bottom: 1px solid #6b2b30;
+    color: #ff9aa2;
+    font-style: normal;
+    font-weight: bold;
+}
+.signature {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px dashed #353b45;
+    font-size: 11px;
+    color: #8a92a0;
+}
+.closed-notice {
+    padding: 16px;
+    text-align: center;
+    background-color: #1c1f24;
+    color: #e57373;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+/* Forum index & categories */
+.category-block {
+    border-bottom: 2px solid #181a1e;
+}
+.category-title {
+    padding: 9px 16px;
+    background-color: #2d323b;
+    color: #f5b041;
+    font-weight: bold;
+    font-size: 13px;
+    border-bottom: 1px solid #3f4652;
+}
+.forum-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.forum-table th {
+    background-color: #1d2025;
+    color: #a5aebc;
+    font-size: 11px;
+    text-align: left;
+    padding: 7px 12px;
+    border-bottom: 1px solid #343942;
+}
+.forum-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #2e333c;
+    vertical-align: middle;
+}
+.forum-table tr:nth-child(even) td {
+    background-color: #24272d;
+}
+.forum-table tr:nth-child(odd) td {
+    background-color: #202328;
+}
+.forum-table tr:hover td {
+    background-color: #2a2e36;
+}
+.topic-link {
+    color: #6ab0ff;
+    font-weight: bold;
+    font-size: 13px;
+    text-decoration: none;
+}
+.topic-link:hover {
+    color: #f39c12;
+    text-decoration: underline;
+}
+.topic-desc {
+    font-size: 11px;
+    color: #9ca4b2;
+    margin-top: 3px;
+}
+.stat-cell {
+    text-align: center;
+    color: #c2c8d2;
+    white-space: nowrap;
+}
+.lastpost-cell {
+    font-size: 11px;
+    color: #aab2c0;
+    line-height: 1.4;
+}
+.lastpost-cell a {
+    color: #f39c12;
+    text-decoration: none;
+}
+.lastpost-cell a:hover {
+    text-decoration: underline;
+}
+
+/* Auth & Gielda panels */
+.auth-box {
+    margin: 14px 16px;
+    padding: 14px 16px;
+    background-color: #1c1f24;
+    border: 1px solid #383e48;
+}
+.auth-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: #f5b041;
+}
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.form-row input[type="text"],
+.form-row input[type="password"] {
+    background-color: #14161a;
+    color: #e4e7ec;
+    border: 1px solid #48505e;
+    padding: 6px 10px;
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    font-size: 12px;
+}
+.btn {
+    background-color: #2d323b;
+    color: #f5b041;
+    border: 1px solid #f39c12;
+    padding: 6px 12px;
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn:hover {
+    background-color: #f39c12;
+    color: #181a1e;
+}
+.btn.danger {
+    color: #ff8a80;
+    border-color: #c62828;
+    background-color: #2c1517;
+}
+.btn.danger:hover {
+    background-color: #c62828;
+    color: #ffffff;
+}
+.auth-msg {
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    border-left: 3px solid #f39c12;
+    background-color: #242830;
+}
+.auth-msg.error {
+    border-left-color: #ef5350;
+    background-color: #361c1e;
+    color: #ff9aa2;
+}
+.auth-msg.success {
+    border-left-color: #66bb6a;
+    background-color: #1b2e1d;
+    color: #a5d6a7;
+}
+
+.gielda-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+    padding: 16px;
+}
+.offer-card {
+    background-color: #1c1f24;
+    border: 1px solid #353b45;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.offer-title {
+    font-weight: bold;
+    font-size: 14px;
+    color: #6ab0ff;
+    margin-bottom: 4px;
+}
+.offer-price {
+    font-weight: bold;
+    font-size: 13px;
+    color: #f39c12;
+    margin-bottom: 8px;
+}
+.offer-meta {
+    font-size: 11px;
+    color: #9aa3b2;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #2e343e;
+}
+
+.footer {
+    padding: 12px 16px;
+    background-color: #191b1f;
+    color: #858d9b;
+    font-size: 11px;
+    text-align: center;
+    border-top: 2px solid #2d323b;
+}
+
+@media (max-width: 720px) {
+    .post { flex-direction: column; }
+    .user-info {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid #333841;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+    }
+    .avatar { width: 64px; height: 64px; margin: 0; flex-shrink: 0; }
+    .user-stats { border-top: none; padding-top: 0; }
+    .forum-table th:nth-child(3),
+    .forum-table td:nth-child(3) { display: none; }
+}
